@@ -24,6 +24,7 @@ import { ANCHO_LETRA, crearRotulo, type DatosLetras, type UniformesEntrada } fro
 import { crearUniformes, parpadoEnReposo } from "./materiales";
 import { apuntar } from "./mirada";
 import { crearPersonaje } from "./personaje";
+import { insistir } from "./insistir";
 import { crearInterior, crearRotuloPlano } from "./rayosx";
 
 const { clamp, lerp, smoothstep, damp } = MathUtils;
@@ -130,12 +131,12 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
   const u = crearUniformes();
   const superficie = new Scene();
   const [modelo, texturas, letras] = await Promise.all([
-    cargarModelo("/modelo/johan.bin", senal, (p) => alAvanzar(p * 0.7), respiro),
+    insistir(senal, () => cargarModelo("/modelo/johan.bin", senal, (p) => alAvanzar(p * 0.7), respiro)),
     cargarTexturas(senal, (textura) => {
       renderer.initTexture(textura);
       return espera();
     }),
-    fetch("/modelo/letras.json", { signal: senal }).then((r) => r.json() as Promise<DatosLetras>),
+    insistir(senal, () => fetch("/modelo/letras.json", { signal: senal }).then((r) => r.json() as Promise<DatosLetras>)),
     iluminar(renderer, superficie, u.uLuz.value, calidad.sombra),
   ]);
 

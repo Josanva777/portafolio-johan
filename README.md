@@ -61,7 +61,8 @@ y se detiene cuando la escena queda tapada.
 Mientras tanto, un dibujo a línea del nombre y el retrato avanza con la descarga real. Corre en su propio hilo
 (un worker) y va escrito dentro de la página, así que empieza antes que React y no se traba mientras se arma la
 escena. Al terminar se rellena como un afiche y la lente lo abre sobre el 3D, que está exactamente en el mismo lugar
-(`encuadre.ts` calcula la cámara para los dos). Si algún día se agrega un `Content-Security-Policy`, tiene que
+(`encuadre.ts` calcula la cámara para los dos). Si se corta la señal, cada descarga se vuelve a intentar (`insistir.ts`).
+Si algún día se agrega un `Content-Security-Policy`, tiene que
 permitir ese script y `worker-src blob:`.
 
 La mano siempre tapa al apellido: marca una plantilla (stencil) y la letra no pinta ahí, sin importar el tamaño de la pantalla.

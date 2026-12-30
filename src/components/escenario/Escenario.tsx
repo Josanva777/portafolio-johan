@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { insistir } from "@/three/insistir";
 import type { Motor } from "@/three/motor";
 import estilos from "./Escenario.module.css";
 
@@ -24,7 +25,7 @@ export function Escenario({ children }: Props) {
 
     const iniciar = async () => {
       try {
-        const { crearMotor } = await import("@/three/motor");
+        const { crearMotor } = await insistir(control.signal, () => import("@/three/motor"));
         motor = await crearMotor({ lienzo: canvas, senal: control.signal, alAvanzar: (parte) => window.dibujo?.avanzar(parte) });
         if (control.signal.aborted) return motor.destruir();
         if (window.dibujo) await window.dibujo.abrir(motor.mostrar);
