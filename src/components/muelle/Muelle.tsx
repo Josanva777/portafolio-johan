@@ -7,37 +7,55 @@ import estilos from "./Muelle.module.css";
 
 const ZONA = {
   INICIO: "inicio",
+  DENTRO: "dentro",
   MEDIO: "medio",
   CONTACTO: "contacto",
 } as const;
 
 type Zona = (typeof ZONA)[keyof typeof ZONA];
 
+/** Cuánto hay que devolverse para que cuente como un cambio de rumbo, en píxeles. */
+const GIRO = 14;
+
 /**
- * Navegación flotante. La barra acompaña el recorrido y se retira en contacto;
- * el botón de subir queda siempre a mano y al final se abre con su texto.
+ * Navegación flotante. La barra acompaña el recorrido y se retira en contacto; en el celular, además, mientras se baja.
+ * El botón de subir queda siempre a mano y al final se abre con su texto.
  */
 export function Muelle() {
   const navegacion = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const visibles = new Set<string>();
-    const vigia = new IntersectionObserver(
-      (entradas) => {
-        for (const { target, isIntersecting } of entradas) {
-          if (isIntersecting) visibles.add(target.id);
-          else visibles.delete(target.id);
-        }
-        const zona: Zona = [ZONA.INICIO, ZONA.CONTACTO].find((id) => visibles.has(id)) ?? ZONA.MEDIO;
-        if (navegacion.current) navegacion.current.dataset.zona = zona;
-      },
-      { threshold: 0.25 },
-    );
-    for (const id of [ZONA.INICIO, ZONA.CONTACTO]) {
+    const ubicar: IntersectionObserverCallback = (entradas) => {
+      for (const { target, isIntersecting } of entradas) {
+        if (isIntersecting) visibles.add(target.id);
+        else visibles.delete(target.id);
+      }
+      const zona: Zona = [ZONA.INICIO, ZONA.CONTACTO, ZONA.DENTRO].find((id) => visibles.has(id)) ?? ZONA.MEDIO;
+      if (navegacion.current) navegacion.current.dataset.zona = zona;
+    };
+    // Las puntas cuentan cuando se ve una cuarta parte. Las capas miden varias pantallas: cuentan mientras crucen el centro
+    const puntas = new IntersectionObserver(ubicar, { threshold: 0.25 });
+    const centro = new IntersectionObserver(ubicar, { rootMargin: "-50% 0px" });
+    for (const [vigia, id] of [[puntas, ZONA.INICIO], [puntas, ZONA.CONTACTO], [centro, ZONA.DENTRO]] as const) {
       const seccion = document.getElementById(id);
       if (seccion) vigia.observe(seccion);
     }
-    return () => vigia.disconnect();
+
+    // En vertical la barra se quita del medio al bajar y vuelve apenas se sube
+    let baja = false;
+    let extremo = scrollY;
+    const seguirRumbo = () => {
+      if (baja ? scrollY < extremo - GIRO : scrollY > extremo + GIRO) baja = !baja;
+      extremo = baja ? Math.max(extremo, scrollY) : Math.min(extremo, scrollY);
+      if (navegacion.current) navegacion.current.dataset.baja = String(baja);
+    };
+    addEventListener("scroll", seguirRumbo, { passive: true });
+    return () => {
+      puntas.disconnect();
+      centro.disconnect();
+      removeEventListener("scroll", seguirRumbo);
+    };
   }, []);
 
   return (
@@ -50,7 +68,7 @@ export function Muelle() {
         <a href="#experiencia">Experiencia</a>
         <a href={perfil.whatsapp} target="_blank" rel="noreferrer" className={estilos.principal}>
           <IconoWhatsapp />
-          <span>Hablemos</span>
+          <span>Escríbeme</span>
         </a>
       </div>
       <a href="#inicio" aria-label="Volver arriba" className={estilos.subir}>

@@ -19,7 +19,7 @@
   translate: -50% 0;
 }
 
-.navegacion:not([data-zona="medio"]) .muelle {
+.navegacion:is([data-zona="inicio"], [data-zona="contacto"]) .muelle {
   translate: -50% 160%;
   visibility: hidden;
   transition: translate 0.35s, visibility 0s 0.35s;
@@ -166,6 +166,23 @@
 
   .subir:hover .etiqueta {
     grid-template-columns: 1fr;
+  }
+}
+
+/* En vertical la barra taparía el pie de las fotos: solo se ve al subir. En las capas ni siquiera entonces, porque ahí manda el «sigue» de cada una */
+@media (max-aspect-ratio: 5/4) {
+  .navegacion:is([data-zona="dentro"], [data-baja="true"]) .muelle {
+    translate: -50% 160%;
+    visibility: hidden;
+    transition: translate 0.35s, visibility 0s 0.35s;
+  }
+
+}
+
+/* Las mismas pantallas en las que Dentro muestra su propia flecha */
+@media (max-aspect-ratio: 5/4), (max-height: 560px) {
+  .navegacion[data-zona="dentro"] :is(.muelle, .subir) {
+    visibility: hidden;
   }
 }
 

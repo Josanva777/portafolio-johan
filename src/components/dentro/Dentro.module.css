@@ -20,10 +20,20 @@
   opacity: 1;
 }
 
-.titulo {
+.encabezado {
   font-size: clamp(16px, 1.3vw, 21px);
-  font-weight: 500;
   color: var(--linea);
+}
+
+.encabezado h2 {
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.cuenta,
+.tramos,
+.sigue {
+  display: none;
 }
 
 .capas {
@@ -77,11 +87,7 @@
   color: var(--linea);
 }
 
-.dentro[data-capa="0"] .capa:nth-child(1),
-.dentro[data-capa="1"] .capa:nth-child(2),
-.dentro[data-capa="2"] .capa:nth-child(3),
-.dentro[data-capa="3"] .capa:nth-child(4),
-.dentro[data-capa="4"] .capa:nth-child(5) {
+.capa[data-activa="true"] {
   .nombre {
     opacity: 1;
   }
@@ -94,10 +100,25 @@
 
 /* En vertical, el stack va arriba y el texto abajo */
 @media (max-aspect-ratio: 5/4) {
+  .dentro {
+    height: 420vh;
+  }
+
   .fijo {
     justify-content: flex-end;
-    padding-bottom: max(96px, 12svh);
-    background: linear-gradient(transparent 42%, rgb(4 10 20 / 0.88) 62%);
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+    /* Hacia los lados se pasa de capa; hacia arriba y abajo, baja la página */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* Llega hasta donde llega la pantalla sin las barras del navegador */
+  .fijo::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 100lvh;
+    background: linear-gradient(transparent 32%, rgb(4 10 20 / 0.9) 54%);
   }
 
   .capas {
@@ -109,8 +130,55 @@
   }
 }
 
-/* Donde no cabe la lista completa se muestra una sola capa a la vez */
+/* Donde no cabe la lista completa se muestra una sola capa a la vez. Los tramos y el «sigue» dicen que faltan más */
 @media (max-aspect-ratio: 5/4), (max-height: 560px) {
+  .fijo {
+    gap: 0;
+  }
+
+  .encabezado {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .cuenta {
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tramos {
+    display: grid;
+    grid-auto-flow: column;
+    gap: 5px;
+    margin: 10px 0 18px;
+  }
+
+  .tramos span {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: rgb(159 216 255 / 0.24);
+  }
+
+  .tramos span::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--linea-viva);
+    transform: scaleX(clamp(0, calc(var(--paso, 0) - var(--i)), 1));
+    transform-origin: left;
+  }
+
+  .sigue {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+    text-align: left;
+    font-size: clamp(17px, 4.4vw, 22px);
+  }
+
   .capas {
     display: grid;
   }
@@ -127,11 +195,7 @@
     grid-template-rows: 1fr;
   }
 
-  .dentro[data-capa="0"] .capa:nth-child(1),
-  .dentro[data-capa="1"] .capa:nth-child(2),
-  .dentro[data-capa="2"] .capa:nth-child(3),
-  .dentro[data-capa="3"] .capa:nth-child(4),
-  .dentro[data-capa="4"] .capa:nth-child(5) {
+  .capa[data-activa="true"] {
     visibility: visible;
     opacity: 1;
   }
@@ -156,6 +220,13 @@ body:has([data-estado="sin-3d"]) .dentro {
     background: var(--plano);
   }
 
+  .fijo::before,
+  .cuenta,
+  .tramos,
+  .sigue {
+    display: none;
+  }
+
   .fijo {
     position: static;
     height: auto;
@@ -164,8 +235,14 @@ body:has([data-estado="sin-3d"]) .dentro {
   }
 
   .capas {
-    display: block;
+    display: grid;
+    gap: 34px;
     width: auto;
+    margin-top: 20px;
+  }
+
+  .capa {
+    grid-area: auto;
   }
 
   .capa,
