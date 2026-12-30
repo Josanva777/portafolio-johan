@@ -5,7 +5,7 @@ export function Experiencia() {
   return (
     <section id="experiencia" className={estilos.experiencia} aria-labelledby="titulo-experiencia">
       <h2 id="titulo-experiencia" className={`titular ${estilos.titulo}`}>
-        Más de dos años llevando ideas a producción
+        Más de dos años creando software para el sector retail
       </h2>
       <ol className={estilos.trabajos}>
         {trabajos.map(({ periodo, lugar, rol, puntos }) => (

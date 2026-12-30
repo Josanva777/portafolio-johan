@@ -12,10 +12,10 @@ const titulo = `${perfil.nombre}, ${perfil.rol.toLowerCase()} en Medellín`;
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
   title: titulo,
-  description: perfil.frase,
+  description: perfil.resumen,
   authors: [{ name: perfil.nombreCompleto, url: SITIO }],
   alternates: { canonical: "/" },
-  openGraph: { type: "website", locale: "es_CO", url: "/", siteName: perfil.nombre, title: titulo, description: perfil.frase },
+  openGraph: { type: "website", locale: "es_CO", url: "/", siteName: perfil.nombre, title: titulo, description: perfil.resumen },
   twitter: { card: "summary_large_image" },
 };
 

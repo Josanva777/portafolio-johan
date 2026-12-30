@@ -16,6 +16,7 @@ const ficha = {
   "@type": "Person",
   name: perfil.nombreCompleto,
   jobTitle: perfil.rol,
+  description: perfil.resumen,
   url: SITIO,
   image: `${SITIO}/modelo/afiche.webp`,
   address: { "@type": "PostalAddress", addressLocality: "Medellín", addressCountry: "CO" },

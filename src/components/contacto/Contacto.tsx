@@ -8,9 +8,9 @@ export function Contacto() {
     <section id="contacto" className={estilos.contacto} aria-labelledby="titulo-contacto">
       <div className={estilos.cuerpo}>
         <h2 id="titulo-contacto" className={`titular ${estilos.titulo}`}>
-          ¿Hablamos?
+          ¿Qué necesitas construir?
         </h2>
-        <p className={estilos.texto}>Cuéntame qué necesitas construir. Trabajo en frontend, en backend o de punta a punta.</p>
+        <p className={estilos.texto}>Cuéntamelo por WhatsApp o por correo. Trabajo en frontend, en backend o de punta a punta.</p>
         <Acciones />
       </div>
       <footer className={estilos.pie}>

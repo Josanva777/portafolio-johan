@@ -77,6 +77,10 @@
     padding: 24px var(--margen) 12px;
   }
 
+  .titulo {
+    font-size: clamp(28px, 10svh, 56px);
+  }
+
   .acciones {
     gap: 6px;
   }
@@ -94,10 +98,39 @@
   }
 
   .titulo {
-    font-size: clamp(38px, 11.6vw, 96px);
+    font-size: clamp(24px, 8.7vw, 96px);
   }
 
-  .acciones .boton {
-    width: 100%;
+  .correo {
+    font-size: clamp(14px, 4.6vw, 26px);
+  }
+
+  .redes {
+    gap: 0 clamp(12px, 5vw, 28px);
+  }
+
+  /* En una pantalla bajita el texto se aprieta para no subirse a la cara */
+  @media (max-height: 640px) {
+    .cuerpo {
+      gap: 12px;
+      padding-bottom: 14px;
+    }
+
+    .texto {
+      font-size: 16px;
+    }
+
+    .acciones {
+      gap: 8px;
+    }
+
+    .redes a {
+      font-size: 15px;
+    }
+
+    .pie {
+      gap: 0 18px;
+      font-size: 13px;
+    }
   }
 }

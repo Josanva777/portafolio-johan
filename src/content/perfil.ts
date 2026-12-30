@@ -39,6 +39,8 @@ export const perfil = {
   rol: "Desarrollador full stack",
   ciudad: "Medellín, Colombia",
   frase: "Creo aplicaciones web completas: lo que se ve y todo lo que las hace funcionar.",
+  /** Lo que muestran Google, WhatsApp y LinkedIn cuando se comparte el enlace. */
+  resumen: "Más de dos años creando aplicaciones web para el sector retail. Mira cinco proyectos y la arquitectura que hay detrás de cada uno.",
   correo: "johansanchezvalencia@gmail.com",
   whatsapp: `https://wa.me/573103926576?text=${encodeURIComponent("Hola, Johan. Vi tu portafolio y quiero hablar contigo sobre un proyecto.")}`,
   linkedin: "https://www.linkedin.com/in/johan-s%C3%A1nchez-5320402ba",
