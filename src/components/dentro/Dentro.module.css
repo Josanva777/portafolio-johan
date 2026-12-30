@@ -1,0 +1,181 @@
+.dentro {
+  height: 520vh;
+  color: var(--linea-viva);
+}
+
+.fijo {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 4vh, 44px);
+  height: 100svh;
+  padding: 0 var(--margen);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.dentro[data-abierta="true"] .fijo {
+  opacity: 1;
+}
+
+.titulo {
+  font-size: clamp(16px, 1.3vw, 21px);
+  font-weight: 500;
+  color: var(--linea);
+}
+
+.capas {
+  width: min(46vw, 680px);
+}
+
+.nombre {
+  display: block;
+  width: 100%;
+  padding: 0.1em 0;
+  text-align: left;
+  font-size: clamp(28px, 3.5vw, 58px);
+  font-weight: 800;
+  font-stretch: 118%;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  opacity: 0.3;
+  transition: opacity 0.35s;
+}
+
+.nombre:hover {
+  opacity: 0.75;
+}
+
+.detalle {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.55s var(--salida), opacity 0.35s;
+}
+
+.detalle > div {
+  overflow: hidden;
+}
+
+.descripcion {
+  max-width: 31em;
+  padding-top: 10px;
+  font-size: clamp(16px, 1.25vw, 20px);
+  text-wrap: pretty;
+}
+
+.tecnologias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 14px 0 22px;
+  font-family: var(--f-plano), monospace;
+  font-stretch: 87%;
+  font-size: clamp(12px, 0.9vw, 14px);
+  color: var(--linea);
+}
+
+.dentro[data-capa="0"] .capa:nth-child(1),
+.dentro[data-capa="1"] .capa:nth-child(2),
+.dentro[data-capa="2"] .capa:nth-child(3),
+.dentro[data-capa="3"] .capa:nth-child(4),
+.dentro[data-capa="4"] .capa:nth-child(5) {
+  .nombre {
+    opacity: 1;
+  }
+
+  .detalle {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+/* En vertical, el stack va arriba y el texto abajo */
+@media (max-aspect-ratio: 5/4) {
+  .fijo {
+    justify-content: flex-end;
+    padding-bottom: max(96px, 12svh);
+    background: linear-gradient(transparent 42%, rgb(4 10 20 / 0.88) 62%);
+  }
+
+  .capas {
+    width: auto;
+  }
+
+  .capa .nombre {
+    font-size: clamp(32px, 9.4vw, 60px);
+  }
+}
+
+/* Donde no cabe la lista completa se muestra una sola capa a la vez */
+@media (max-aspect-ratio: 5/4), (max-height: 560px) {
+  .capas {
+    display: grid;
+  }
+
+  .capa {
+    grid-area: 1 / 1;
+    align-self: start;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .detalle {
+    grid-template-rows: 1fr;
+  }
+
+  .dentro[data-capa="0"] .capa:nth-child(1),
+  .dentro[data-capa="1"] .capa:nth-child(2),
+  .dentro[data-capa="2"] .capa:nth-child(3),
+  .dentro[data-capa="3"] .capa:nth-child(4),
+  .dentro[data-capa="4"] .capa:nth-child(5) {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .tecnologias {
+    padding-bottom: 0;
+  }
+}
+
+/* Sin 3D el plano lo pone el fondo */
+body:has([data-estado="sin-3d"]) .dentro {
+  background:
+    linear-gradient(rgb(159 216 255 / 0.13) 1px, transparent 1px) 0 0 / 100% 96px,
+    linear-gradient(90deg, rgb(159 216 255 / 0.13) 1px, transparent 1px) 0 0 / 96px 100%,
+    var(--plano);
+}
+
+/* Sin JavaScript se leen todas las capas seguidas */
+@media (scripting: none) {
+  .dentro {
+    height: auto;
+    background: var(--plano);
+  }
+
+  .fijo {
+    position: static;
+    height: auto;
+    padding-block: 90px;
+    opacity: 1;
+  }
+
+  .capas {
+    display: block;
+    width: auto;
+  }
+
+  .capa,
+  .capa .nombre,
+  .capa .detalle {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .capa .detalle {
+    grid-template-rows: 1fr;
+  }
+}

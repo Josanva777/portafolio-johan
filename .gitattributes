@@ -1,0 +1,5 @@
+# Los finales de línea quedan iguales en Windows y en la nube, y los binarios no se tocan
+* text=auto eol=lf
+*.bin binary
+*.webp binary
+*.pdf binary

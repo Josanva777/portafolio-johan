@@ -1,0 +1,225 @@
+.muelle,
+.subir {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--negro);
+  color: var(--blanco);
+  box-shadow: 0 0 0 1px rgb(255 245 240 / 0.18), 0 14px 34px rgb(0 0 0 / 0.35);
+  transition: translate 0.45s var(--salida), visibility 0s;
+}
+
+.muelle {
+  left: 50%;
+  gap: 4px;
+  padding: 6px;
+  translate: -50% 0;
+}
+
+.navegacion:not([data-zona="medio"]) .muelle {
+  translate: -50% 160%;
+  visibility: hidden;
+  transition: translate 0.35s, visibility 0s 0.35s;
+}
+
+.muelle a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.muelle a:hover {
+  background: rgb(255 245 240 / 0.14);
+}
+
+.muelle .principal {
+  background: var(--rojo);
+}
+
+.muelle .principal:hover {
+  background: #fff;
+  color: var(--negro);
+}
+
+/* Con espacio de sobra la flecha vive sola en la esquina */
+.muelle .arriba {
+  display: none;
+}
+
+/* ---------- Volver arriba ---------- */
+.subir {
+  right: max(var(--margen), env(safe-area-inset-right));
+  padding: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: translate 0.45s var(--salida), visibility 0s, background-color 0.25s, color 0.25s;
+}
+
+.navegacion[data-zona="inicio"] .subir {
+  translate: 0 160%;
+  visibility: hidden;
+  transition: translate 0.35s, visibility 0s 0.35s;
+}
+
+.etiqueta {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns 0.45s var(--salida);
+}
+
+.etiqueta > span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* El aire va adentro para que cerrada no ocupe nada */
+.etiqueta > span::before,
+.etiqueta > span::after {
+  content: "";
+  display: inline-block;
+  width: 18px;
+}
+
+.etiqueta > span::after {
+  width: 10px;
+}
+
+.navegacion[data-zona="contacto"] .etiqueta,
+.subir:focus-visible .etiqueta {
+  grid-template-columns: 1fr;
+}
+
+.disco {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.disco > svg:last-child {
+  width: 22px;
+  height: 22px;
+  transition: translate 0.3s var(--salida);
+}
+
+.aro {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: rgb(255 245 240 / 0.22);
+  stroke-width: 2.5;
+  rotate: -90deg;
+}
+
+/* El aro se llena a medida que avanza la página; sin soporte queda completo */
+.avance {
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+@supports (animation-timeline: scroll()) {
+  .avance {
+    animation: avanzar linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes avanzar {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (hover: hover) {
+  .subir:hover {
+    background: #fff;
+    color: var(--negro);
+  }
+
+  .subir:hover .aro {
+    stroke: rgb(12 10 11 / 0.18);
+  }
+
+  .subir:hover .avance {
+    stroke: var(--rojo);
+  }
+
+  .subir:hover .disco > svg:last-child {
+    translate: 0 -3px;
+  }
+
+  .subir:hover .etiqueta {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* En un celular acostado la barra taparía media pantalla; la flecha se queda */
+@media (max-height: 480px) {
+  .muelle {
+    display: none;
+  }
+}
+
+/* En el celular la flecha viaja dentro de la barra y solo al final ocupa la esquina */
+@media (max-width: 720px) and (min-height: 481px) {
+  .muelle .arriba {
+    display: inline-flex;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .navegacion[data-zona="medio"] .subir {
+    translate: 0 160%;
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 720px) {
+  .navegacion .subir .etiqueta {
+    display: none;
+  }
+
+  .navegacion .subir {
+    padding: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .muelle {
+    gap: 2px;
+  }
+
+  .muelle a {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .muelle .principal svg {
+    display: none;
+  }
+}
+
+@media print {
+  .navegacion {
+    display: none;
+  }
+}

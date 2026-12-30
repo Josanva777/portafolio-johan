@@ -1,0 +1,129 @@
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100svh;
+  min-height: 340px;
+}
+
+.barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(18px, 2.4vh, 30px) var(--margen);
+  font-weight: 600;
+}
+
+.enlaces {
+  display: flex;
+  gap: clamp(18px, 2.4vw, 40px);
+}
+
+.enlaces a {
+  padding: 8px 0;
+  background: linear-gradient(currentcolor, currentcolor) 0 calc(100% - 4px) / 0 2px no-repeat;
+  transition: background-size 0.35s var(--salida);
+}
+
+.enlaces a:hover {
+  background-size: 100% 2px;
+}
+
+.pie {
+  /* Espacio entre el borde y el codo del personaje, que crece con el alto de la pantalla */
+  --hueco: calc(50vw - 31svh - var(--margen) - 24px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 var(--margen) clamp(18px, 3.4vh, 36px);
+}
+
+.rol {
+  font-size: clamp(20px, 1.75vw, 30px);
+  font-weight: 800;
+  font-stretch: 116%;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.frase {
+  max-width: min(25em, var(--hueco));
+  margin-top: 6px;
+  font-size: clamp(14px, 1.1vw, 18px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.acciones {
+  display: flex;
+  gap: 12px;
+}
+
+/* En vertical el texto es el mostrador donde se apoya el personaje */
+@media (max-aspect-ratio: 5/4) {
+  .ciudad {
+    font-size: 15px;
+  }
+
+  .enlaces {
+    font-size: 15px;
+  }
+
+  .enlaces a:nth-child(2) {
+    display: none;
+  }
+
+  .pie {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 22px var(--margen) max(22px, env(safe-area-inset-bottom));
+    background: var(--negro);
+  }
+
+  .rol {
+    font-size: clamp(23px, 6.4vw, 38px);
+  }
+
+  .frase {
+    max-width: none;
+    font-size: clamp(15px, 4vw, 19px);
+  }
+
+  .acciones > * {
+    flex: 1;
+    padding: 0 12px;
+  }
+}
+
+/* Al bajar, el pie se va antes de cruzarse con las letras blancas del apellido */
+@supports (animation-timeline: scroll()) {
+  @media (min-aspect-ratio: 5/4) {
+    .pie {
+      animation: retirarse linear both;
+      animation-timeline: scroll();
+      animation-range: 0 11svh;
+    }
+  }
+}
+
+@keyframes retirarse {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* 4:3: el cargo también se parte para caber en el hueco */
+@media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 31/20) {
+  .rol {
+    max-width: var(--hueco);
+  }
+}
+
+@media (max-height: 560px) and (min-aspect-ratio: 5/4) {
+  .frase {
+    display: none;
+  }
+}
