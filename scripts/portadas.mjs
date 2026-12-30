@@ -16,15 +16,15 @@ import { fileURLToPath } from "node:url";
  */
 const PROYECTOS = {
   sigp: { url: "http://localhost:8000/" }, // solo existe en local: hay que tenerlo corriendo
-  escuela: { url: "https://escuela-riqueza.vercel.app/", movil: { y: 186 } },
-  allure: { url: "https://allure-boutique-three.vercel.app/", ancha: { alto: 926 }, movil: { alto: 790, y: 92 } },
-  meraqui: { url: "https://meraqui-fashion.vercel.app/", quieto: true, ancha: { alto: 1000 }, movil: { y: 150 } },
-  "casa-angel": { url: "https://casaangel.vercel.app/", hora: "2027-01-08T19:30:00-05:00", quieto: true, movil: { alto: 935, y: 418 } },
+  escuela: { url: "https://escuela-riqueza.vercel.app/" },
+  allure: { url: "https://allure-boutique-three.vercel.app/", ancha: { alto: 926 } },
+  meraqui: { url: "https://meraqui-fashion.vercel.app/", quieto: true, ancha: { alto: 1000 } },
+  "casa-angel": { url: "https://casaangel.vercel.app/", hora: "2027-01-08T19:30:00-05:00", quieto: true, movil: { ancho: 430, alto: 931 } },
 };
 
 const FORMATOS = {
   ancha: { sufijo: "", ancho: 1440, alto: 900, y: 0, razon: 10 / 16, pixeles: 1800, mobile: false },
-  movil: { sufijo: "-movil", ancho: 390, alto: 844, y: 0, razon: 513 / 390, pixeles: 780, mobile: true },
+  movil: { sufijo: "-movil", ancho: 390, alto: 844, y: 0, razon: 844 / 390, pixeles: 780, mobile: true },
 };
 
 const ESPERA = 3500; // lo que tardan en asentarse las animaciones de entrada

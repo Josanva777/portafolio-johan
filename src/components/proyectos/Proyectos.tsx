@@ -10,18 +10,25 @@ export function Proyectos() {
     <section id="proyectos" className={estilos.proyectos} aria-labelledby="titulo-proyectos">
       <div className={estilos.intro}>
         <h2 id="titulo-proyectos" className="titular">
-          Proyectos que puedes abrir por dentro
+          Cinco proyectos y la arquitectura que hay detrás
         </h2>
+        <p className={estilos.pista}>
+          <span className={estilos.conMouse}>Pasa el cursor sobre cada uno para ver cómo está construido.</span>
+          <span className={estilos.conDedo}>Desliza cada uno para ver cómo está construido.</span>
+        </p>
       </div>
       <ul>
         {proyectos.map(({ id, nombre, tipo, descripcion, datos, tecnologias, alt, enlace }) => (
           <li key={id} className={estilos.puesto}>
             <article className={estilos.panel} data-proyecto={id}>
+              <div className={estilos.encabezado}>
+                <h3 className="titular">{nombre}</h3>
+                <p className={estilos.tipo}>{tipo}</p>
+              </div>
+              <Ventana nombre={nombre} etapas={planos[id]}>
+                <Portada id={id} alt={alt} />
+              </Ventana>
               <div className={estilos.texto}>
-                <div>
-                  <h3 className="titular">{nombre}</h3>
-                  <p className={estilos.tipo}>{tipo}</p>
-                </div>
                 <p className={estilos.descripcion}>{descripcion}</p>
                 <ul className={estilos.datos}>
                   {datos.map((dato) => (
@@ -36,9 +43,6 @@ export function Proyectos() {
                   </a>
                 )}
               </div>
-              <Ventana nombre={nombre} etapas={planos[id]}>
-                <Portada id={id} alt={alt} />
-              </Ventana>
             </article>
           </li>
         ))}

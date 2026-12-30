@@ -22,7 +22,7 @@ npm run dev -- -p 3200
 | Quiero cambiar | Archivo |
 |---|---|
 | Textos, proyectos, trabajos y enlaces | `src/content/perfil.ts` |
-| El plano «por dentro» de cada proyecto | `src/components/proyectos/planos.ts` |
+| La arquitectura de cada proyecto | `src/components/proyectos/planos.ts` |
 | Portadas de los proyectos | `npm run portadas` (ver abajo) |
 | Hoja de vida que se descarga | `public/Johan-Sanchez-hoja-de-vida.pdf` |
 | Colores y tipografía | `src/app/globals.css` |
@@ -31,7 +31,8 @@ npm run dev -- -p 3200
 
 ## Portadas de los proyectos
 
-Son fotos: **no cambian solas cuando cambia el proyecto**. Para volver a tomarlas, en computador y en celular:
+Son fotos: **no cambian solas cuando cambia el proyecto**. Cada proyecto tiene dos: la de computador y la pantalla
+completa de un celular, que es la que se ve en pantallas angostas. Para volver a tomarlas:
 
 ```bash
 npm run portadas                                  # todos

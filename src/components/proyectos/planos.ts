@@ -1,4 +1,4 @@
-// Cómo está hecho cada proyecto por dentro. Se lee de izquierda a derecha (de arriba abajo en el celular).
+// La arquitectura de cada proyecto. Se lee de izquierda a derecha (de arriba abajo en el celular).
 import { PLANO, type Plano } from "@/content/perfil";
 
 export interface Pieza {

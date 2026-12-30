@@ -12,6 +12,29 @@
   font-size: clamp(42px, 7.6vw, 132px);
 }
 
+.pista {
+  margin-top: clamp(20px, 3.4vh, 40px);
+  font-size: clamp(18px, 1.7vw, 28px);
+  line-height: 1.35;
+  text-wrap: pretty;
+  opacity: 0.8;
+}
+
+/* Las mismas condiciones que en Ventana.module.css eligen entre la lente y la cortina */
+.conDedo {
+  display: none;
+}
+
+@media (hover: none), (max-width: 620px) {
+  .conMouse {
+    display: none;
+  }
+
+  .conDedo {
+    display: inline;
+  }
+}
+
 .puesto {
   position: sticky;
   top: 0;
@@ -20,10 +43,11 @@
 .panel {
   --fondo: #0b5a52;
   --tinta: #f2fffc;
+  --aire: clamp(14px, 2.4vh, 26px);
   display: grid;
-  grid-template-columns: minmax(0, 4.5fr) minmax(0, 8fr);
-  align-items: center;
-  gap: clamp(28px, 4vw, 76px);
+  /* La foto ocupa todo el alto; el encabezado y el texto quedan juntos y centrados a su izquierda */
+  grid-template: 1fr auto auto 1fr / minmax(0, 4.5fr) minmax(0, 8fr);
+  column-gap: clamp(28px, 4vw, 76px);
   min-height: 100svh;
   padding: clamp(28px, 5vh, 64px) var(--margen) clamp(80px, 11vh, 110px);
   border-radius: 32px 32px 0 0;
@@ -51,12 +75,23 @@
   --tinta: #1d0d02;
 }
 
-.texto {
-  display: grid;
-  gap: clamp(14px, 2.4vh, 26px);
+.encabezado {
+  grid-area: 2 / 1;
+  margin-bottom: var(--aire);
 }
 
-.texto h3 {
+.panel > :nth-child(2) {
+  grid-area: 1 / 2 / -1;
+  align-self: center;
+}
+
+.texto {
+  grid-area: 3 / 1;
+  display: grid;
+  gap: var(--aire);
+}
+
+.encabezado h3 {
   font-size: clamp(34px, 4.1vw, 74px);
 }
 
@@ -125,11 +160,25 @@
 }
 
 @media (max-aspect-ratio: 5/4) {
+  .intro h2 {
+    font-size: clamp(24px, 8.3vw, 84px);
+  }
+
+  /* Primero qué es, después la foto y al final el detalle */
   .panel {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
     min-height: 0;
-    padding: 44px var(--margen) 72px;
+    padding: 40px var(--margen) 76px;
     border-radius: 28px 28px 0 0;
+  }
+
+  .panel > :nth-child(2) {
+    align-self: stretch;
+  }
+
+  .encabezado {
+    margin-bottom: 0;
   }
 }
