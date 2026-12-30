@@ -60,7 +60,12 @@
   gap: 12px;
 }
 
-/* En vertical el texto es el mostrador donde se apoya el personaje */
+.cortina,
+.pie .bajar {
+  display: none;
+}
+
+/* En vertical el texto va sobre la escena, que se apaga detrás de él (el velo de la lente) */
 @media (max-aspect-ratio: 5/4) {
   .ciudad {
     font-size: 15px;
@@ -74,44 +79,100 @@
     display: none;
   }
 
+  /* Hacia los lados el dedo jala la cortina; hacia arriba y abajo, baja la página */
+  .hero {
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   .pie {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
-    padding: 22px var(--margen) max(22px, env(safe-area-inset-bottom));
-    background: var(--negro);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px 20px;
+    padding: 0 var(--margen) max(22px, env(safe-area-inset-bottom));
+  }
+
+  .acciones {
+    display: none;
+  }
+
+  .pie .bajar {
+    display: grid;
+    align-self: end;
+  }
+
+  .cortina {
+    display: block;
+    grid-column: 1 / -1;
+    height: 52px;
+    margin-inline: calc(var(--margen) * -1);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+
+  .cortina[data-lista="true"] {
+    visibility: inherit;
+    opacity: 1;
+  }
+
+  /* No ocupa ancho: es el punto donde el borde cruza la fila, y todo se acomoda a sus lados */
+  .corredera {
+    position: relative;
+    width: 0;
+    height: 100%;
+    transform: translateX(var(--x, 70vw));
+  }
+
+  .corredera button {
+    position: absolute;
+    top: 0;
+    left: -26px;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--negro);
+    box-shadow: 0 6px 22px rgb(0 0 0 / 0.35);
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 0.25s var(--salida);
+  }
+
+  .corredera button:active {
+    scale: 1.12;
+  }
+
+  .corredera span {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: clamp(13px, 3.8vw, 18px);
+    font-weight: 700;
+    font-stretch: 108%;
+    line-height: 1;
+    text-shadow: 0 1px 10px rgb(0 0 0 / 0.55);
+  }
+
+  .corredera span:first-child {
+    right: 38px;
+  }
+
+  .corredera span:last-child {
+    left: 38px;
   }
 
   .rol {
-    font-size: clamp(23px, 6.4vw, 38px);
+    font-size: clamp(26px, 7.6vw, 52px);
+    line-height: 1.04;
   }
 
   .frase {
     max-width: none;
     font-size: clamp(15px, 4vw, 19px);
-  }
-
-  .acciones > * {
-    flex: 1;
-    padding: 0 12px;
-  }
-}
-
-/* Al bajar, el pie se va antes de cruzarse con las letras blancas del apellido */
-@supports (animation-timeline: scroll()) {
-  @media (min-aspect-ratio: 5/4) {
-    .pie {
-      animation: retirarse linear both;
-      animation-timeline: scroll();
-      animation-range: 0 11svh;
-    }
-  }
-}
-
-@keyframes retirarse {
-  to {
-    opacity: 0;
-    visibility: hidden;
   }
 }
 

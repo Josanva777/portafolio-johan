@@ -1,7 +1,10 @@
+/* Mide lo que la pantalla sin las barras del navegador: así no cambia de tamaño cada vez que se esconden o vuelven */
 .escenario {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 0;
+  height: 100vh;
+  height: 100lvh;
   background: var(--rojo);
   overflow: hidden;
 }
@@ -47,10 +50,12 @@
 }
 
 @media (max-aspect-ratio: 5/4) {
+  /* Llega hasta donde empieza el texto de la portada y se desvanece en el rojo */
   .escenario::before {
-    width: min(100vw, 59.8svh - 115px);
-    aspect-ratio: 780 / 1304;
+    width: min(100vw, 56.6svh - 88px);
+    aspect-ratio: 780 / 1378;
     background-image: url("/modelo/afiche-alto.webp");
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent), linear-gradient(transparent, #000 6%, #000 91%, transparent);
   }
 }
 

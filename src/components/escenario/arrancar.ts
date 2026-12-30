@@ -33,8 +33,11 @@ export function arrancar(codigo: string, encuadrar: typeof encuadrarPortada, dir
 
   const medir = (datos: DatosTrazo): MedidasTrazo => {
     const [ancho, alto] = [lienzo.clientWidth, lienzo.clientHeight];
-    const p = encuadrar(ancho, alto, document.getElementById("pie-heroe")?.offsetHeight ?? 200, datos.nombre);
-    const escala = alto / p.visible;
+    // Con las barras del navegador a la vista, la portada es más baja que el lienzo
+    const util = Math.min(alto, document.getElementById("inicio")?.offsetHeight ?? alto);
+    const pie = document.getElementById("pie-heroe");
+    const p = encuadrar(ancho, util, pie?.offsetHeight ?? 200, datos.nombre);
+    const escala = util / p.visible;
     const enPared = (escala * p.distancia) / (p.distancia + 26);
     return {
       ancho,
@@ -45,7 +48,9 @@ export function arrancar(codigo: string, encuadrar: typeof encuadrarPortada, dir
       distancia: p.distancia,
       centro: p.centro,
       em: p.em * enPared,
-      base: alto / 2 - (p.yNombre - p.centro) * enPared,
+      medio: util / 2,
+      piso: p.vertical && pie ? util - pie.offsetHeight + (document.getElementById("cortina")?.offsetHeight ?? 0) : 0,
+      base: util / 2 - (p.yNombre - p.centro) * enPared,
     };
   };
 

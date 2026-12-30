@@ -1,4 +1,4 @@
-import { IconoWhatsapp } from "@/components/iconos";
+import { IconoBajar, IconoJalar, IconoWhatsapp } from "@/components/iconos";
 import { perfil } from "@/content/perfil";
 import estilos from "./Hero.module.css";
 
@@ -18,6 +18,16 @@ export function Hero() {
         {perfil.nombre}, {perfil.rol.toLowerCase()} en Medellín
       </h1>
       <div id="pie-heroe" className={estilos.pie}>
+        {/* En vertical: el límite entre lo que se ve y lo que no. Lo mueven el dedo, el scroll y el motor 3D (src/three/cortina.ts) */}
+        <div id="cortina" className={estilos.cortina}>
+          <div className={estilos.corredera}>
+            <span>Frontend</span>
+            <button type="button" aria-label="Ver los rayos X del retrato" aria-pressed="false">
+              <IconoJalar />
+            </button>
+            <span>Backend</span>
+          </div>
+        </div>
         <div>
           <p className={estilos.rol}>{perfil.rol}</p>
           <p className={estilos.frase}>{perfil.frase}</p>
@@ -31,6 +41,9 @@ export function Hero() {
             Escríbeme
           </a>
         </div>
+        <a href="#dentro" aria-label="Seguir bajando" className={`bajar ${estilos.bajar}`}>
+          <IconoBajar />
+        </a>
       </div>
     </section>
   );

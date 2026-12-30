@@ -1,4 +1,4 @@
-// La lente: un rastro líquido que sigue al cursor y decide, píxel a píxel, si se ve la superficie o el interior.
+// La lente decide, píxel a píxel, si se ve la superficie o el interior: donde pasó el cursor, donde la abre el scroll o, en vertical, detrás de la cortina.
 import {
   BufferAttribute,
   BufferGeometry,
@@ -15,6 +15,7 @@ import {
   UnsignedByteType,
   UnsignedInt101111Type,
   Vector2,
+  Vector3,
   type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
@@ -39,7 +40,8 @@ const RASTRO = /* glsl */ `
 
 const COMPUESTO = /* glsl */ `
   uniform sampler2D tSuperficie, tInterior, tRastro;
-  uniform vec2 uResolucion, uFoco;
+  uniform vec2 uResolucion, uFoco, uVelo;
+  uniform vec3 uCortina;
   uniform float uTiempo, uAbrir;
   varying vec2 vUv;
   ${RUIDO}
@@ -50,11 +52,14 @@ const COMPUESTO = /* glsl */ `
     float rastro = textureLod(tRastro, uv, 0.).r;
     float total = length(max(uFoco, 1. - uFoco) * vec2(aspecto, 1.)) + .12;
     float circulo = uAbrir > 0. ? .5 + (uAbrir * total - length((uv - uFoco) * vec2(aspecto, 1.))) * 4. : -1.;
-    if (rastro < .004 && circulo < -.4) return 0.;
-    if (circulo > 1.6) return circulo;
+    // La cortina entra por la derecha y se estira hacia donde la jalan
+    float t = (uv.y - uCortina.z) * 4.5, jala = exp(-t * t);
+    float cortina = .5 + (uv.x - mix(uCortina.x, uCortina.y, jala)) * aspecto * 4.;
+    if (rastro < .004 && max(circulo, cortina) < -.4) return 0.;
+    if (max(circulo, cortina) > 1.6) return max(circulo, cortina);
     float onda = ruido3(vec3(p * 5., uTiempo * .35)) - .5;
     float fino = ruido3(vec3(p * 17., uTiempo * .6)) - .5;
-    return max(rastro + (onda * .16 + fino * .05) * smoothstep(.05, .4, rastro), circulo + onda * .35);
+    return max(max(rastro + (onda * .16 + fino * .05) * smoothstep(.05, .4, rastro), circulo + onda * .35), cortina + onda * .24 * (1. - .75 * jala));
   }
   void main() {
     float f = campo(vUv);
@@ -77,6 +82,9 @@ const COMPUESTO = /* glsl */ `
       i = 1. - exp(-(i + halo * .8) * 1.25);
       color = mix(color, i, m);
     }
+    // Detrás del texto de la portada, la escena se apaga
+    float velo = uVelo.y * smoothstep(uVelo.x * 1.35, uVelo.x * .62, vUv.y);
+    color *= mix(vec3(1.), vec3(.2, .16, .18), velo);
     float filo = exp(-abs(d) * .55), resplandor = exp(-abs(d) * .045);
     color += vec3(.72, .9, 1.) * filo * .9 + mix(vec3(.5, .1, .08), vec3(.08, .3, .5), m) * resplandor * .28;
     // Grano mínimo, solo para que los degradados no se corten en bandas
@@ -92,6 +100,10 @@ export class Lente {
   abrir = 0;
   fuerza = 0;
   radio = 0.15;
+  /** Borde, punta y altura de la punta, en fracción de la pantalla. Más allá de 1 no se ve. */
+  readonly cortina = new Vector3(2, 2, 0);
+  /** Hasta qué altura se oscurece la escena detrás del texto, y cuánto. */
+  readonly velo = new Vector2(0.3, 0);
 
   private huella: number[] = [];
   private rastro: [WebGLRenderTarget, WebGLRenderTarget];
@@ -148,6 +160,8 @@ export class Lente {
         uFoco: { value: new Vector2(0.5, 0.45) },
         uTiempo: { value: 0 },
         uAbrir: { value: 0 },
+        uCortina: { value: this.cortina },
+        uVelo: { value: this.velo },
       },
     });
     const geometria = new BufferGeometry();
@@ -168,17 +182,33 @@ export class Lente {
     this.compuesto.uniforms.uResolucion.value.set(ancho, alto);
   }
 
-  /** Limita el dibujo del interior a la zona que la lente recorrió hace poco. */
+  /** El interior ya tapa toda la pantalla: la superficie no hace falta. */
+  get cubre() {
+    return this.abrir >= 1 || Math.max(this.cortina.x, this.cortina.y) < -0.24;
+  }
+
+  get asomaCortina() {
+    return Math.min(this.cortina.x, this.cortina.y) < 1.1;
+  }
+
+  /** Lleva la lente a otro lugar sin dejar rastro en el camino. */
+  posar({ x, y }: Vector2) {
+    this.foco.set(x, y);
+    this.anterior.set(x, y);
+  }
+
+  /** Limita el dibujo del interior a la zona que la lente recorrió hace poco y a lo que deja ver la cortina. */
   recortar() {
     const { width, height } = this.interior;
-    if (this.abrir > 0) {
+    if (this.abrir > 0 || this.cubre) {
       this.interior.scissor.set(0, 0, width, height);
       this.huella.length = 0;
       return;
     }
-    this.huella.push(this.foco.x, this.foco.y);
-    if (this.huella.length > 90) this.huella.splice(0, 2);
+    if (this.fuerza > 0.01) this.huella.push(this.foco.x, this.foco.y);
+    if (this.huella.length > 90 || this.fuerza <= 0.01) this.huella.splice(0, 2);
     const margen = this.radio * 1.75;
+    const mx = (margen * height) / width;
     let [x0, y0, x1, y1] = [1, 1, 0, 0];
     for (let i = 0; i < this.huella.length; i += 2) {
       x0 = Math.min(x0, this.huella[i]);
@@ -186,7 +216,10 @@ export class Lente {
       y0 = Math.min(y0, this.huella[i + 1]);
       y1 = Math.max(y1, this.huella[i + 1]);
     }
-    const mx = (margen * height) / width;
+    if (this.asomaCortina) {
+      x0 = Math.min(x0, this.cortina.x, this.cortina.y);
+      [x1, y0, y1] = [1, 0, 1];
+    }
     const izquierda = Math.max(0, Math.floor((x0 - mx) * width));
     const abajo = Math.max(0, Math.floor((y0 - margen) * height));
     const derecha = Math.min(width, Math.ceil((x1 + mx) * width));

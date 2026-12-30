@@ -35,6 +35,10 @@ export interface MedidasTrazo {
   escala: number;
   distancia: number;
   centro: number;
+  /** Dónde queda esa altura, en píxeles desde arriba. */
+  medio: number;
+  /** Dónde empieza el texto que va encima del cuerpo, en píxeles desde arriba. Con 0 no hay. */
+  piso: number;
   /** Tamaño de letra y base del nombre, en píxeles. */
   em: number;
   base: number;
@@ -122,7 +126,7 @@ export function pintor(hilo: Hilo) {
     const z = profundidad(y);
     const calco = (200.64 - z) / 200.64;
     const k = (m.escala * m.distancia) / (m.distancia - z);
-    return [m.ancho / 2 + x * calco * k, m.alto / 2 - ((y + 9.2) * calco - 9.2 - m.centro) * k];
+    return [m.ancho / 2 + x * calco * k, m.medio - ((y + 9.2) * calco - 9.2 - m.centro) * k];
   };
   const doblar = (puntos: Punto[], [bx, by]: Punto, [cx, cy]: Punto) => {
     const [ax, ay] = puntos.at(-1)!;
@@ -343,6 +347,20 @@ export function pintor(hilo: Hilo) {
       hoja.drawImage(capas[i], ...lugar[i], m.ancho, m.alto);
     }
     hoja.globalAlpha = 1;
+    desvanecer("source-over");
+  };
+
+  /** En vertical el texto va encima del cuerpo: el dibujo se desvanece antes de llegar a él. */
+  const desvanecer = (modo: GlobalCompositeOperation) => {
+    if (!m.piso) return;
+    const inicio = m.piso - m.escala * 9;
+    const velo = hoja.createLinearGradient(0, inicio, 0, m.piso);
+    velo.addColorStop(0, `${ROJO}00`);
+    velo.addColorStop(1, ROJO);
+    hoja.globalCompositeOperation = modo;
+    hoja.fillStyle = velo;
+    hoja.fillRect(0, inicio, m.ancho, m.alto);
+    hoja.globalCompositeOperation = "source-over";
   };
 
   /** La misma lente líquida del sitio: primero descubre la cara y después toda la escena. */
@@ -360,6 +378,7 @@ export function pintor(hilo: Hilo) {
     }
     hoja.closePath();
     hoja.globalCompositeOperation = "destination-out";
+    hoja.fillStyle = ROJO;
     hoja.fill();
     hoja.globalCompositeOperation = "source-over";
     for (const [ancho, fuerza] of [
@@ -405,6 +424,7 @@ export function pintor(hilo: Hilo) {
       hoja.clearRect(0, 0, m.ancho, m.alto);
       hoja.drawImage(trama.canvas, 0, 0, m.ancho, m.alto);
       iluminar();
+      desvanecer("destination-out");
       // Las planchas del afiche se preparan de a una, antes de que hagan falta
       if (avance > 0.55 && capas.length < 3) capas.push(estampar(formas[capas.length], !capas.length));
       if (avance >= 1 && parte >= 1 && capas.length === 3) {

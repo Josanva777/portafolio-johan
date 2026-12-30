@@ -4,8 +4,9 @@
 
 ![Portada del portafolio: Johan Sánchez en 3D sobre fondo rojo](src/app/opengraph-image.jpg)
 
-Un retrato 3D sobre rojo y una lente que muestra lo que hay por dentro: la idea del sitio es
-enseñar lo que se ve (la interfaz) y lo que no se ve (lógica, datos, IA, nube).
+Un retrato 3D sobre rojo que deja ver lo que hay detrás: la idea del sitio es enseñar lo que se ve
+(la interfaz) y lo que no se ve (lógica, datos, IA, nube). En computador se revela con una lente que sigue
+al cursor; en celular, con una cortina que se jala con el dedo.
 
 Hecho con Next.js, React, TypeScript, CSS Modules y Three.js, sin plantillas ni librerías de animación.
 
@@ -47,6 +48,13 @@ Las direcciones, los encuadres y la hora de cada foto (Casa Ángel sale siempre 
 
 Se dibujan dos mundos con la misma cámara: la superficie (`personaje.ts`, `estudio.ts`) y el interior
 (`rayosx.ts`). `lente.ts` los mezcla según por dónde pasó el cursor y cuánto se ha bajado en la página.
+En una pantalla vertical no hay cursor: ahí el borde entre los dos lo mueve `cortina.ts`, que sigue al dedo y se
+cierra sola al bajar.
+
+En un celular las barras del navegador se esconden y vuelven todo el tiempo. Por eso el escenario mide la pantalla sin
+ellas, y si de verdad cambia de tamaño, el lienzo se ajusta dentro del mismo cuadro en que se dibuja: ajustarlo por
+fuera lo deja en blanco un instante y el personaje desaparece.
+
 Durante la carga, el motor mide el equipo y ajusta la resolución; después la vuelve a bajar si hace falta
 y se detiene cuando la escena queda tapada.
 
@@ -57,7 +65,7 @@ escena. Al terminar se rellena como un afiche y la lente lo abre sobre el 3D, qu
 permitir ese script y `worker-src blob:`.
 
 La mano siempre tapa al apellido: marca una plantilla (stencil) y la letra no pinta ahí, sin importar el tamaño de la pantalla.
-Sin WebGL o sin JavaScript se muestra `public/modelo/afiche.webp`.
+Sin WebGL o sin JavaScript se muestra `public/modelo/afiche.webp`, o `afiche-alto.webp` en vertical.
 
 El modelo 3D se hace en un taller aparte, que no está en este repositorio. De ahí son los archivos `.mjs` que nombran
 algunos comentarios.

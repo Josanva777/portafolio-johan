@@ -4,6 +4,12 @@
   initial-value: 0px;
 }
 
+@property --orilla {
+  syntax: "<length-percentage>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   --rojo: #c1121f;
   --rojo-hondo: #8f0b18;
@@ -121,6 +127,13 @@ svg {
   transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
 }
 
+@media (max-width: 340px) {
+  .boton {
+    padding: 0 16px;
+    font-size: 15px;
+  }
+}
+
 .boton--claro {
   background: #fff;
   color: var(--negro);
@@ -139,6 +152,40 @@ svg {
   background: #fff;
   color: var(--negro);
   box-shadow: inset 0 0 0 2px #fff;
+}
+
+/* En el celular, la señal de que hay más abajo: una flecha sale por el fondo del círculo mientras otra igual entra por arriba */
+.bajar {
+  display: none;
+}
+
+@media (max-aspect-ratio: 5/4), (max-height: 560px) {
+  .bajar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px rgb(255 245 240 / 0.6);
+  }
+
+  .bajar svg {
+    filter: drop-shadow(0 -40px 0 currentcolor);
+    animation: caer 2.2s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes caer {
+  0%,
+  55% {
+    translate: 0 0;
+  }
+
+  100% {
+    translate: 0 40px;
+  }
 }
 
 /* Aparición al entrar en pantalla: solo si el navegador la soporta y la persona no pidió menos movimiento */
@@ -174,6 +221,7 @@ svg {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important; /* las que no terminan titilarían */
     transition-duration: 0.01ms !important;
   }
 }

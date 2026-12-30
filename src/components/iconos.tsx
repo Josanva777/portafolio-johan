@@ -24,6 +24,18 @@ export const IconoDescarga = ({ className }: PropsIcono) => (
   </svg>
 );
 
+export const IconoBajar = ({ className }: PropsIcono) => (
+  <svg {...base} className={className}>
+    <path d="M12 4v15.500m0 0L5.500 13M12 19.500 18.500 13" />
+  </svg>
+);
+
+export const IconoJalar = ({ className }: PropsIcono) => (
+  <svg {...base} className={className}>
+    <path d="M8.500 6.500 3 12l5.500 5.500M15.500 6.500 21 12l-5.500 5.500" />
+  </svg>
+);
+
 export const IconoSubir = ({ className }: PropsIcono) => (
   <svg {...base} className={className}>
     <path d="M12 20V4.500m0 0L5.500 11M12 4.500 18.500 11" />

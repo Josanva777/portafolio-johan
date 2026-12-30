@@ -1,4 +1,4 @@
-// Motor de la escena: arma los dos mundos, los une con la lente y los mueve con el cursor y el scroll.
+// Motor de la escena: arma los dos mundos, los une con la lente (o con la cortina, en vertical) y los mueve con el cursor, el dedo y el scroll.
 import {
   ACESFilmicToneMapping,
   Group,
@@ -16,6 +16,7 @@ import {
 } from "three";
 import { crearEspera, crearRespiro, estrenar, traerTextura } from "./arranque";
 import { cargarModelo } from "./cargar";
+import { Cortina } from "./cortina";
 import { encuadrarPortada } from "./encuadre";
 import { crearPared, iluminar, pinturaDeLetras, profundidadDeLetras } from "./estudio";
 import { Lente } from "./lente";
@@ -35,6 +36,9 @@ const CENTRO = new Vector2(0.5, 0.5);
 /** Dónde va el apellido: apoyado en los brazos, delante de la manga. La mano lo tapa por plantilla, esté donde esté. */
 const Y_APELLIDO = -32.8;
 const Z_APELLIDO = 5.2;
+/** Separación entre las placas del stack ya abierto y, en vertical, la altura a la que se enciende cada una. */
+const SEPARA = 5;
+const Y_PLACA = -23.5;
 
 export interface OpcionesMotor {
   lienzo: HTMLCanvasElement;
@@ -51,6 +55,8 @@ export interface Motor {
 /** Tope de píxeles por cuadro: por encima de esto la nitidez extra no se nota. */
 const PRESUPUESTO = 4_700_000;
 const PRESUPUESTO_TACTIL = 3_000_000;
+/** En un celular, desde dos píxeles por punto ya no se distinguen los escalones. */
+const DENSIDAD_TACTIL = 2;
 /** En un monitor común se dibuja más grande y se reduce: el pelo, los labios y los bordes salen suaves, sin escalones. Si la gráfica no llega, calibrar() la baja antes de mostrar nada. */
 const DENSIDAD_MINIMA = 1.5;
 /** El interior es luz difusa: con menos píxeles se ve igual. */
@@ -78,7 +84,7 @@ interface Encuadre {
 function elegirCalidad(): Calidad {
   const tactil = matchMedia("(pointer: coarse)").matches;
   const pixeles = innerWidth * innerHeight;
-  if (tactil) return { densidad: Math.min(devicePixelRatio, 1.5, Math.sqrt(PRESUPUESTO_TACTIL / pixeles)), hebras: 0.45, sombra: 1024, muestras: 2 };
+  if (tactil) return { densidad: Math.min(devicePixelRatio, DENSIDAD_TACTIL, Math.sqrt(PRESUPUESTO_TACTIL / pixeles)), hebras: 0.45, sombra: 1024, muestras: 2 };
   return { densidad: Math.min(Math.max(devicePixelRatio, DENSIDAD_MINIMA), 1.75, Math.sqrt(PRESUPUESTO / pixeles)), hebras: 1, sombra: 2048, muestras: 4 };
 }
 
@@ -93,12 +99,13 @@ async function cargarTexturas(senal: AbortSignal, entregar: (textura: Texture) =
   return texturas;
 }
 
-const progreso = (seccion: Element | null, alto: number) => {
+/** `util` es el alto que se ve con las barras del navegador puestas; `alto`, el del lienzo entero. */
+const progreso = (seccion: Element | null, util: number, alto: number) => {
   if (!seccion) return { entra: 0, recorre: 0, visible: false };
   const { top, height, bottom } = seccion.getBoundingClientRect();
   return {
-    entra: clamp((alto - top) / alto, 0, 1),
-    recorre: clamp(-top / Math.max(1, height - alto), 0, 1),
+    entra: clamp((util - top) / util, 0, 1),
+    recorre: clamp(-top / Math.max(1, height - util), 0, 1),
     visible: top < alto && bottom > 0,
   };
 };
@@ -185,17 +192,22 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
   // ---- Composición según la pantalla ----
   let ancho = 1;
   let alto = 1;
+  let util = 1;
+  let altoPie = 0;
   let vertical = false;
   let distanciaHeroe = 200;
   let centroHeroe = -9;
   let huella = "";
+  const heroe = document.getElementById("inicio");
   const pie = document.getElementById("pie-heroe");
   const nombres = { ancha: rotulos[0].nombre, alta: rotulos[1].nombre };
   const medir = () => {
     ancho = lienzo.clientWidth || innerWidth;
     alto = lienzo.clientHeight || innerHeight;
-    const altoPie = pie?.offsetHeight ?? 200;
-    const nueva = [ancho, alto, altoPie, calidad.densidad].join();
+    // En el celular el lienzo sigue por detrás de las barras del navegador. La portada se compone con lo que se ve al entrar; lo demás queda de fondo
+    util = Math.min(alto, heroe?.offsetHeight || alto);
+    altoPie = pie?.offsetHeight ?? 200;
+    const nueva = [ancho, alto, util, altoPie, calidad.densidad].join();
     if (nueva === huella) return; // rehacer los lienzos cuesta: solo si algo cambió
     huella = nueva;
     renderer.setPixelRatio(calidad.densidad);
@@ -204,8 +216,8 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
     u.uAlto.value = Math.round(alto * calidad.densidad);
     adentro.alto.value = Math.round(alto * densidad.value);
     lente.medir(Math.round(ancho * calidad.densidad), u.uAlto.value, densidad.value / calidad.densidad);
-    camara.aspect = ancho / alto;
-    const portada = encuadrarPortada(ancho, alto, altoPie, nombres);
+    camara.aspect = ancho / util;
+    const portada = encuadrarPortada(ancho, util, altoPie, nombres);
     ({ vertical, distancia: distanciaHeroe, centro: centroHeroe } = portada);
     const enBrazos = (portada.visible * camara.aspect * (distanciaHeroe - Z_APELLIDO - 0.9)) / distanciaHeroe;
     for (const r of rotulos) {
@@ -219,8 +231,13 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
     }
   };
   medir();
-  const observador = new ResizeObserver(medir);
+  // Cambiar el tamaño del lienzo lo borra: se hace dentro del cuadro, justo antes de pintar. Acá mismo quedaría en blanco hasta el cuadro siguiente
+  let porMedir = false;
+  const observador = new ResizeObserver(() => {
+    porMedir = true;
+  });
   observador.observe(lienzo);
+  if (heroe) observador.observe(heroe);
   if (pie) observador.observe(pie);
 
   // ---- Entrada del usuario ----
@@ -228,12 +245,37 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
   const suave = new Vector2(0.5, 0.5);
   let ultimoMovimiento = -10;
   let ahora = 0;
+  /** Hay un dedo en la pantalla: el interior asoma debajo de él. */
+  let toca = false;
   const mover = (e: PointerEvent) => {
     cursor.set(e.clientX / ancho, 1 - e.clientY / alto);
     ultimoMovimiento = ahora;
   };
+  const tocar = (e: PointerEvent) => {
+    mover(e);
+    if (e.pointerType !== "touch") return;
+    toca = true;
+    if (vertical) lente.posar(cursor);
+  };
+  const levantar = () => {
+    toca = false;
+  };
   addEventListener("pointermove", mover, { passive: true });
-  addEventListener("pointerdown", mover, { passive: true });
+  addEventListener("pointerdown", tocar, { passive: true });
+  addEventListener("pointerup", levantar, { passive: true });
+  addEventListener("pointercancel", levantar, { passive: true });
+
+  const fila = document.getElementById("cortina");
+  const cortina = heroe && fila ? new Cortina(heroe, fila, quieto) : undefined;
+
+  /** El texto de la portada se va apenas se baja: si no, cruzaría por encima del personaje y de las letras. */
+  let queda = 1;
+  const retirar = (parte: number) => {
+    if (!pie || parte === queda) return;
+    queda = parte;
+    pie.style.opacity = String(parte);
+    pie.style.visibility = parte ? "" : "hidden";
+  };
 
   const secciones = { dentro: document.getElementById("dentro"), contacto: document.getElementById("contacto"), tapa: document.getElementById("tapa") };
 
@@ -307,7 +349,7 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
       objetivo.z + Math.cos(giro) * Math.cos(altura) * distancia,
     );
     camara.lookAt(objetivo);
-    camara.setViewOffset(ancho, alto, corre.x * ancho, corre.y * alto, ancho, alto);
+    camara.setViewOffset(ancho, util, corre.x * ancho, corre.y * util, ancho, alto);
     camara.updateMatrixWorld();
   };
 
@@ -319,6 +361,8 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
   let salta = false;
   let sombraAlDia = false;
   let visible = false;
+  /** La escena estuvo sin verse: lo que se mueve con inercia aparece ya en su lugar. */
+  let vuelve = true;
   let n = 0;
   let lentos = 0;
   let medidos = 0;
@@ -330,7 +374,7 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
     if (medidos < 45) return;
     if (lentos > 24 && calidad.densidad > 0.75) {
       calidad.densidad = Math.max(0.75, calidad.densidad * 0.84);
-      medir();
+      porMedir = true;
       n = 20;
     }
     medidos = lentos = 0;
@@ -338,7 +382,7 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
 
   const dibujar = (conInterior: boolean) => {
     renderer.info.reset();
-    if (lente.abrir < 1) {
+    if (!lente.cubre) {
       renderer.setRenderTarget(lente.superficie);
       renderer.render(superficie, camara);
     }
@@ -377,34 +421,44 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
     const ms = t - previo;
     const dt = Math.min(0.05, ms / 1000);
     previo = t;
-    const d = progreso(secciones.dentro, alto);
-    const c = progreso(secciones.contacto, alto);
+    const d = progreso(secciones.dentro, util, alto);
+    const c = progreso(secciones.contacto, util, alto);
     const tapado = secciones.tapa ? secciones.tapa.getBoundingClientRect().top <= 0 && !c.visible : false;
-    if (tapado) return;
+    if (tapado) {
+      vuelve = true;
+      return;
+    }
+    if (porMedir) {
+      porMedir = false;
+      medir();
+    }
     if (visible) {
       ahora += dt;
       reloj.value = quieto ? 9 : reloj.value + dt;
     }
-    const mira = reloj.value > SUELTA ? cursor : CENTRO;
     if (c.visible !== enContacto) {
       enContacto = c.visible;
-      sinUbicar = true;
+      sinUbicar = vuelve = true;
     }
 
-    suave.set(damp(suave.x, mira.x, 9, dt), damp(suave.y, mira.y, 9, dt));
     const inactivo = ahora - ultimoMovimiento;
+    // Al levantar el dedo, vuelve a mirar al frente
+    const mira = reloj.value < SUELTA || (tactil && !toca && inactivo > 1.6) ? CENTRO : cursor;
+    suave.set(damp(suave.x, mira.x, 9, dt), damp(suave.y, mira.y, 9, dt));
     encuadrar(d.entra, d.recorre, enContacto, dt);
+    retirar(1 - smoothstep(d.entra, 0, 0.12));
 
     // La cabeza sigue al cursor. Los ojos miran a quien está frente a la pantalla y solo se van con el cursor si se aleja hacia un lado o sube
     const respira = quieto ? 0 : Math.sin(ahora * 0.9) * 0.012;
     const fx = enContacto && !vertical ? 0.745 : 0.5;
     const mx = clamp((suave.x - fx) * 2, -1, 1);
-    const my = clamp((suave.y - (vertical ? 0.62 : 0.66)) * 2, -1, 1);
+    const enUtil = (y: number) => 1 - ((1 - y) * alto) / util;
+    const my = clamp((enUtil(suave.y) - (vertical ? 0.62 : 0.66)) * 2, -1, 1);
     const cabeceo = my < 0 ? 0.1 : 0.2; // con la frente muy abajo la mirada se vuelve dura
     const g = u.uGiro.value;
     g.set(damp(g.x, mx * 0.42, 4, dt), damp(g.y, -my * cabeceo + respira, 4, dt), damp(g.z, -mx * 0.045, 3, dt));
     const cx = clamp((mira.x - fx) * 2, -1, 1);
-    const cy = clamp((mira.y - 0.66) * 2, -1, 1);
+    const cy = clamp((enUtil(mira.y) - 0.66) * 2, -1, 1);
     saltar();
     const alLado = cx * 0.66 * smoothstep(Math.abs(cx), 0.1, 0.5);
     const alAlto = cy * (cy < 0 ? 0.04 : 0.26);
@@ -413,21 +467,28 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
     apuntar(g, hacia, u.uMira.value);
     parpadear(dt);
 
-    // Lente: sigue al cursor; en pantallas táctiles recorre la figura sola
-    const heroe = !enContacto && d.entra < 0.6;
-    if (heroe && reloj.value > 2.3) {
-      const solo = inactivo > (tactil ? 1.4 : 5) && !quieto;
+    // Lente: sigue al cursor, y si nadie la mueve recorre la figura sola. En un celular en vertical solo asoma debajo del dedo: ahí manda la cortina
+    const enPortada = !enContacto && d.entra < 0.6 && reloj.value > 2.3;
+    if (enPortada && vertical && tactil) {
+      if (toca) lente.foco.lerp(cursor, 1 - Math.exp(-dt * 22));
+      lente.fuerza = damp(lente.fuerza, toca ? 1 : 0, toca ? 12 : 5, dt);
+    } else if (enPortada) {
+      const solo = inactivo > (tactil ? 1.4 : 5) && !quieto && !vertical;
       if (solo) {
         const a = ahora * 0.55;
-        const meta = new Vector2(0.5 + Math.sin(a) * (vertical ? 0.24 : 0.14), 0.56 + Math.sin(a * 1.7) * 0.2);
+        const meta = new Vector2(0.5 + Math.sin(a) * 0.14, 0.56 + Math.sin(a * 1.7) * 0.2);
         lente.foco.lerp(meta, 1 - Math.exp(-dt * 3));
       } else {
         lente.foco.lerp(cursor, 1 - Math.exp(-dt * 16));
       }
       lente.fuerza = damp(lente.fuerza, solo || ultimoMovimiento > 0 ? 1 : 0, 5, dt);
     } else lente.fuerza = damp(lente.fuerza, 0, 8, dt);
-    lente.radio = vertical ? 0.115 : 0.19;
-    lente.abrir = enContacto ? 0 : smoothstep(d.entra, 0.1, 0.92);
+    lente.radio = vertical ? 0.1 : 0.19;
+    lente.abrir = enContacto || vertical ? 0 : smoothstep(d.entra, 0.1, 0.92);
+    cortina?.avanzar({ dt, ancho, alto, scroll: smoothstep(d.entra, 0.04, 0.72), activa: vertical && !enContacto && (reloj.value > 2.3 || d.entra > 0), deGolpe: vuelve });
+    if (cortina) lente.cortina.set(...cortina.forma);
+    lente.velo.set((alto - util + altoPie) / alto, vertical && !enContacto ? queda : 0);
+    vuelve = false;
     lente.pintar(renderer, dt);
 
     // Stack: cerrado en el pecho; al entrar se separa y se enciende capa por capa
@@ -436,11 +497,13 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
     adentro.tiempo.value = ahora;
     adentro.cuerpo.value = lerp(1, 0.24, abre);
     adentro.placas.value = lerp(0.75, 1, abre);
-    adentro.pila.position.y = lerp(-29, -38.5, abre);
-    adentro.pila.scale.setScalar(lerp(0.72, 1.12, abre));
+    const escala = lerp(0.72, vertical ? 1.45 : 1.12, abre);
+    adentro.pila.scale.setScalar(escala);
+    // En vertical la pila sube con el dedo: la placa encendida queda siempre a la vista y la que sigue llega desde abajo
+    adentro.pila.position.y = lerp(-29, vertical ? Y_PLACA - (adentro.capas.length - 0.5 - paso) * SEPARA * escala : -38.5, abre);
     adentro.capas.forEach(({ grupo, brillo }, i) => {
       const activa = abre * clamp(1.7 - Math.abs(paso - i - 0.5) * 2.4, 0, 1);
-      grupo.position.y = damp(grupo.position.y, (adentro.capas.length - 1 - i) * lerp(1.5, 5, abre), 9, dt);
+      grupo.position.y = damp(grupo.position.y, (adentro.capas.length - 1 - i) * lerp(1.5, SEPARA, abre), 9, dt);
       grupo.position.z = damp(grupo.position.z, activa * 2.6, 7, dt);
       brillo.value = damp(brillo.value, abre > 0 ? lerp(0.35, activa, abre) : 0.35, 9, dt);
     });
@@ -457,7 +520,7 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
     personaje.position.y = adentro.figura.position.y = -0.55 * Math.exp(-golpe * 5) * Math.sin(golpe * 17);
 
     renderer.shadowMap.needsUpdate = (sombraAlDia = !sombraAlDia) || reloj.value < 2.7;
-    dibujar(lente.abrir > 0 || lente.fuerza > 0.01 || inactivo < 3);
+    dibujar(lente.abrir > 0 || lente.fuerza > 0.01 || lente.asomaCortina || inactivo < 3);
     if (reloj.value > 3.1) adaptar(ms); // en plena entrada no: cambiar la resolución es justo un tirón
   };
 
@@ -513,7 +576,11 @@ export async function crearMotor({ lienzo, senal, alAvanzar }: OpcionesMotor): P
       cancelAnimationFrame(cuadroId);
       observador.disconnect();
       removeEventListener("pointermove", mover);
-      removeEventListener("pointerdown", mover);
+      removeEventListener("pointerdown", tocar);
+      removeEventListener("pointerup", levantar);
+      removeEventListener("pointercancel", levantar);
+      cortina?.destruir();
+      retirar(1);
       document.removeEventListener("visibilitychange", alCambiarVisibilidad);
       lente.destruir();
       for (const escena of [superficie, interior]) {
