@@ -64,13 +64,8 @@ algunos comentarios.
 
 ## Publicar
 
-El sitio está en Vercel, en el proyecto `johansanchez`. Se publica desde esta carpeta:
+Cada push a `main` publica el sitio en Vercel (proyecto `johansanchez`); las demás ramas sacan una vista previa.
+Compila en la nube, tarda menos de un minuto y no necesita variables. Con dominio propio, define `SITIO_URL` para que las
+tarjetas de redes y los buscadores usen la dirección correcta.
 
-```bash
-npx vercel login          # solo si pide entrar
-npx vercel deploy --prod
-```
-
-Compila en la nube y tarda menos de un minuto. No necesita variables. Si algún día se crea de nuevo el proyecto en Vercel,
-su tipo (Framework Preset) tiene que ser **Next.js**. Con dominio propio, define `SITIO_URL` para que las tarjetas de
-redes y los buscadores usen la dirección correcta.
+Si algún día se crea de nuevo el proyecto en Vercel, su tipo (Framework Preset) tiene que ser **Next.js**.
