@@ -28,6 +28,7 @@ npm run dev -- -p 3200
 | Colores y tipografía | `src/app/globals.css` |
 | Escena 3D: cámara, luces, lente, mirada | `src/three/` (empieza por `motor.ts`) |
 | Pantalla de carga | `src/components/escenario/` (`pintor.ts` la dibuja) |
+| Qué se mide de las visitas | `src/components/visitas/Visitas.tsx` |
 
 ## Portadas de los proyectos
 
@@ -64,7 +65,7 @@ Mientras tanto, un dibujo a línea del nombre y el retrato avanza con la descarg
 escena. Al terminar se rellena como un afiche y la lente lo abre sobre el 3D, que está exactamente en el mismo lugar
 (`encuadre.ts` calcula la cámara para los dos). Si se corta la señal, cada descarga se vuelve a intentar (`insistir.ts`).
 Si algún día se agrega un `Content-Security-Policy`, tiene que
-permitir ese script y `worker-src blob:`.
+permitir ese script, `worker-src blob:` y los dominios de Google Analytics.
 
 La mano siempre tapa al apellido: marca una plantilla (stencil) y la letra no pinta ahí, sin importar el tamaño de la pantalla.
 Sin WebGL o sin JavaScript se muestra `public/modelo/afiche.webp`, o `afiche-alto.webp` en vertical.
@@ -72,10 +73,21 @@ Sin WebGL o sin JavaScript se muestra `public/modelo/afiche.webp`, o `afiche-alt
 El modelo 3D se hace en un taller aparte, que no está en este repositorio. De ahí son los archivos `.mjs` que nombran
 algunos comentarios.
 
+## Visitas
+
+Se cuentan con Google Analytics cuando existe `GOOGLE_ANALYTICS_ID` (el ID de medición, `G-…`). En Vercel esa variable
+está solo en producción, para que las vistas previas y las pruebas locales no cuenten.
+
+No hay aviso de cookies: a quien entra desde Europa, donde hay que pedir permiso, no se le guarda ninguna. A cambio, esas
+visitas no aparecen en los informes. Google pide decir en el sitio que se usa Analytics; está en el pie de página.
+
+El script de Google se pide cuando la página terminó de cargar lo suyo. Antes le quita señal al dibujo de la carga, y
+después de la entrada congela la escena un instante.
+
 ## Publicar
 
 Cada push a `main` publica el sitio en Vercel (proyecto `johansanchez`); las demás ramas sacan una vista previa.
-Compila en la nube, tarda menos de un minuto y no necesita variables. Con dominio propio, define `SITIO_URL` para que las
+Compila en la nube y tarda menos de un minuto. Funciona sin variables; con dominio propio, define `SITIO_URL` para que las
 tarjetas de redes y los buscadores usen la dirección correcta.
 
 Si algún día se crea de nuevo el proyecto en Vercel, su tipo (Framework Preset) tiene que ser **Next.js**.

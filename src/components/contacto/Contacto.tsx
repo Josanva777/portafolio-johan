@@ -1,4 +1,5 @@
 import { perfil } from "@/content/perfil";
+import { ANALITICA } from "@/content/sitio";
 import { Acciones } from "./Acciones";
 import estilos from "./Contacto.module.css";
 import { Hora } from "./Hora";
@@ -16,6 +17,15 @@ export function Contacto() {
       <footer className={estilos.pie}>
         <p>{perfil.nombreCompleto}</p>
         <Hora />
+        {/* Google exige decirlo en el sitio, con este enlace */}
+        {ANALITICA && (
+          <p>
+            Visitas medidas con{" "}
+            <a href="https://policies.google.com/technologies/partner-sites?hl=es-419" target="_blank" rel="noreferrer">
+              Google Analytics
+            </a>
+          </p>
+        )}
       </footer>
     </section>
   );

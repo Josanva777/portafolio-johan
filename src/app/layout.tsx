@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Martian_Mono } from "next/font/google";
+import { Visitas } from "@/components/visitas/Visitas";
 import { perfil } from "@/content/perfil";
 import { SITIO } from "@/content/sitio";
 import "./globals.css";
@@ -24,7 +25,10 @@ export const viewport: Viewport = { themeColor: "#c1121f", colorScheme: "dark" }
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-CO" className={`${texto.variable} ${plano.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Visitas />
+      </body>
     </html>
   );
 }

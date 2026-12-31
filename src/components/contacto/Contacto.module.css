@@ -13,7 +13,7 @@
   align-content: center;
   gap: clamp(20px, 3.4vh, 38px);
   width: min(100%, 60vw);
-  padding: 90px var(--margen) 40px;
+  padding: 90px var(--margen) 20px;
 }
 
 .titulo {
@@ -65,16 +65,28 @@
 .pie {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 28px;
-  padding: 0 var(--margen) clamp(18px, 3vh, 30px);
+  gap: 0 28px;
+  /* Hasta donde empieza el brazo del personaje */
+  max-width: max(46vw, 480px);
+  padding: 0 0 clamp(18px, 3vh, 30px) var(--margen);
   font-size: 15px;
   font-weight: 600;
+  line-height: 1.35;
+}
+
+.pie a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pie a:hover {
+  color: var(--negro);
 }
 
 @media (max-height: 560px) and (min-aspect-ratio: 5/4) {
   .cuerpo {
     gap: 12px;
-    padding: 24px var(--margen) 12px;
+    padding: 24px var(--margen) 0;
   }
 
   .titulo {
@@ -84,13 +96,18 @@
   .acciones {
     gap: 6px;
   }
+
+  .pie {
+    gap: 0 18px;
+    font-size: 13px;
+  }
 }
 
 @media (max-aspect-ratio: 5/4) {
   .cuerpo {
     align-content: end;
     width: auto;
-    padding: 0 var(--margen) 28px;
+    padding: 0 var(--margen) 16px;
   }
 
   .contacto {
@@ -109,11 +126,24 @@
     gap: 0 clamp(12px, 5vw, 28px);
   }
 
+  .pie {
+    max-width: none;
+    /* La esquina derecha es del botón de volver arriba, que en pantallas anchas lleva texto */
+    padding-right: calc(var(--margen) + 190px);
+    font-size: clamp(12px, 3.7vw, 15px);
+  }
+
+  @media (max-width: 720px) {
+    .pie {
+      padding-right: calc(var(--margen) + 62px);
+    }
+  }
+
   /* En una pantalla bajita el texto se aprieta para no subirse a la cara */
   @media (max-height: 640px) {
     .cuerpo {
       gap: 12px;
-      padding-bottom: 14px;
+      padding-bottom: 2px;
     }
 
     .texto {
@@ -130,7 +160,6 @@
 
     .pie {
       gap: 0 18px;
-      font-size: 13px;
     }
   }
 }
